@@ -2654,3 +2654,6 @@ body:has(.test-panel) .sound-btn { bottom: 62px; }
 @media (min-width: 760px) and (max-width: 1199px) {
   .floor-grid.floor-basic.floor-ground { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 72px 280px; }
 }
+
+/* The sign-in form on a group's own link: the group as text, no choice. */
+.entry-group-fixed { margin: 0 0 12px; }

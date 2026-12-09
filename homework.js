@@ -35,7 +35,8 @@ import {
   generateSubExercise,
   generateTopExercise,
 } from "./math.js";
-import { withUser, validId, idKey, GROUPS } from "./cloud.js";
+import { withUser, validId, idKey, GROUPS, groupFieldHtml } from "./cloud.js";
+import { LISTS, listFor } from "./homework-lists.js";
 
 MathfieldElement.fontsDirectory = "https://cdn.jsdelivr.net/npm/mathlive@0.110.0/fonts";
 MathfieldElement.soundsDirectory = null;
@@ -53,19 +54,6 @@ const MAKERS = {
   comboB: () => generateTopExercise("combo:B"), // a substitution, then parts
 };
 
-// "full": the groups with the cubic floor. "sw": software engineering
-// (rational functions level 1 only). The combos close both lists.
-export const LISTS = {
-  full: [
-    "linBoss", "subR1", "subA", "subC", "partsSquare", "partsLinTrig", "partsLnPow",
-    "repExpanded", "pfExpanded", "pfDivide", "irrBoss", "cubLin3", "cubIrr", "comboA", "comboB",
-  ],
-  sw: [
-    "basicBoss", "linBoss", "subR1", "subA", "subC", "partsSquare", "partsLinTrig", "partsLnPow",
-    "repExpanded", "pfExpanded", "pfDivide", "irrBoss", "repDegree2", "comboA", "comboB",
-  ],
-};
-const listFor = (group) => (group === "software" ? "sw" : "full");
 const makeProblems = (list) => LISTS[list].map((gen) => MAKERS[gen]());
 
 // --- where the homework is kept -------------------------------------------------
@@ -185,11 +173,7 @@ function entryDialog() {
             <input name="name" autocomplete="name" maxlength="60" required></label>
           <label class="entry-field"><span>מספר תעודת זהות</span>
             <input name="id" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr" required></label>
-          <fieldset class="entry-groups"><legend>קבוצה</legend>
-            ${Object.entries(GROUPS)
-              .map(([k, v]) => `<label><input type="radio" name="group" value="${k}"><span>${v}</span></label>`)
-              .join("")}
-          </fieldset>
+          ${groupFieldHtml()}
           <p class="entry-note">מספר תעודת הזהות עצמו לא נשמר בשרת ולא מוצג לאף אחד.</p>
           <p class="entry-error" role="alert"></p>
           <div class="dialog-buttons"><button type="submit" class="primary-btn">כניסה</button></div>

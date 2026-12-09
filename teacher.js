@@ -2,10 +2,13 @@
 // Sign-in is with Google; the database rules (firestore.rules) let only the
 // lecturer's address list the students, change a group or delete one.
 import { ROOMS, MEDAL_LIST } from "./rooms.js";
-import { FIREBASE_VERSION, FIREBASE_CONFIG, GROUPS, validId, idKey } from "./cloud.js";
+import { FIREBASE_VERSION, FIREBASE_CONFIG, GROUPS, ENTRY_GROUPS, validId, idKey } from "./cloud.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// The tabs: every group offered at entry, plus an old one only while someone is in it.
+const shownGroups = () =>
+  Object.entries(GROUPS).filter(([g]) => ENTRY_GROUPS.includes(g) || students.some((s) => s.group === g));
 
 const PLACES = [
   ["ground", "קומת הקרקע"],
@@ -132,7 +135,7 @@ const when = (d) =>
 // --- the table ----------------------------------------------------------------
 
 function renderTabs() {
-  $("tabs").innerHTML = Object.entries(GROUPS)
+  $("tabs").innerHTML = shownGroups()
     .map(([g, label]) => {
       const n = students.filter((s) => s.group === g).length;
       return `<button type="button" role="tab" class="t-tab${g === tab ? " on" : ""}" data-tab="${g}" aria-selected="${g === tab}">${label} <span class="t-count">${n}</span></button>`;
@@ -165,7 +168,7 @@ function render() {
         <td class="t-row-actions">
           <select class="t-move" aria-label="העברה לקבוצה">
             <option value="">העברה…</option>
-            ${Object.entries(GROUPS).filter(([g]) => g !== tab).map(([g, l]) => `<option value="${g}">${l}</option>`).join("")}
+            ${ENTRY_GROUPS.filter((g) => g !== tab).map((g) => [g, GROUPS[g]]).map(([g, l]) => `<option value="${g}">${l}</option>`).join("")}
           </select>
           <button type="button" class="t-link t-del">מחיקה</button>
         </td></tr>`,
@@ -259,7 +262,7 @@ $("exportBtn").addEventListener("click", () => {
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const header = ["שם", "קבוצה", "פעילות אחרונה", ...rooms.map((r) => `${PLACES.find(([p]) => p === r.place)[1]}: ${r.title}`), ...MEDAL_LIST.map((m) => `מדליה: ${m.title}`), "כתר"];
   const lines = [header.map(q).join(",")];
-  for (const g of Object.keys(GROUPS)) {
+  for (const g of shownGroups().map(([g]) => g)) {
     for (const st of students.filter((s) => s.group === g)) {
       const roomVals = rooms.map((r) => (groupHas(g, r.place) ? roomCell(st, r.id).csv : "-"));
       const medalVals = MEDAL_LIST.map((m) => {

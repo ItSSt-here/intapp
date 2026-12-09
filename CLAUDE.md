@@ -9,8 +9,13 @@
   `teacher.html`/`teacher.js`/`teacher.css` (the lecturer page, Google sign-in). `firestore.rules` is the copy
   of the rules kept in the Firebase console - the lecturer's address is a placeholder; never commit it.
 - `?test` plays on its own local copy, with no entry and no server; `?test&group=software` shows that group's view.
-- The homework (a separate, plain page, no castle): `homework.html`/`homework.js`/`homework.css`. 15 exercises
-  per student (`LISTS` in homework.js: "full", and "sw" for software engineering), saved in `homework/<key>` and
+- Groups (`GROUPS`/`ENTRY_GROUPS` in cloud.js): software, mechanical, elecA, elecB, other; the old single
+  "electrical" is still shown, not offered. Each class gets its own link `?group=<key>` (castle and homework):
+  the sign-in then shows the group as text, with no choice (`linkGroup`, `groupFieldHtml`).
+- The homework (a separate, plain page, no castle): `homework.html`/`homework.js`/`homework.css`, its lecturer
+  page `homework-teacher.html`/`.js` (uses teacher.css; `?debug` + `__hwTeacher(list, deadline)` for sample
+  data), and `homework-lists.js` (the two lists and their topic names). 15 exercises
+  per student (`LISTS`: "full", and "sw" for software engineering), saved in `homework/<key>` and
   `homework/<key>/solves/<n>` (server time). Deadline: `homeworkConfig/main.deadline`, or the student's own
   `homework/<key>.extension` (ms); late solves are saved but not counted. Same `?test` / `?test&group=software`,
   plus `&deadline=<ISO>` / `&ext=<ISO>`. Locally `npx serve` drops

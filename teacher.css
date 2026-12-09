@@ -83,3 +83,12 @@ thead .t-name { background: #faf8f3; z-index: 1; }
 .t-found .t-name { background: var(--accent-tint); }
 .t-cell { font-weight: 600; }
 .t-sub { display: block; font-size: 0.7rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+
+/* ---- the homework page (homework-teacher.html) ---- */
+.t-deadline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.t-deadline input, .t-ext-input { font: inherit; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; }
+.t-ext-input { font-size: 0.8rem; padding: 3px 6px; }
+.t-ext { font-size: 0.8rem; }
+.t-ext .t-btn { padding: 3px 10px; font-size: 0.8rem; }
+.t-legend .t-cell { padding: 0 5px; border-radius: 4px; }
+.t-room .t-sub { white-space: normal; }

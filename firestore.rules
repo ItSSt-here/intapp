@@ -31,7 +31,7 @@ service cloud.firestore {
       function validProfile() {
         let d = request.resource.data;
         return d.name is string && d.name.size() >= 2 && d.name.size() <= 60
-          && d.group in ["software", "mechanical", "electrical", "other"];
+          && d.group in ["software", "mechanical", "elecA", "elecB", "other", "electrical"];
       }
 
       allow get: if request.auth != null;
@@ -68,7 +68,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(["name", "group", "list", "problems", "createdAt"])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
-        && request.resource.data.group in ["software", "mechanical", "electrical", "other"]
+        && request.resource.data.group in ["software", "mechanical", "elecA", "elecB", "other", "electrical"]
         && request.resource.data.list in ["full", "sw"]
         && request.resource.data.problems is string && request.resource.data.problems.size() < 100000
         && request.resource.data.createdAt == request.time;
@@ -84,6 +84,11 @@ service cloud.firestore {
           && request.resource.data.answer is string && request.resource.data.answer.size() < 2000;
         allow delete: if isLecturer();
       }
+    }
+
+    // The lecturer's page reads every student's solves in one query.
+    match /{path=**}/solves/{n} {
+      allow read: if isLecturer();
     }
   }
 }

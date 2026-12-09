@@ -292,3 +292,6 @@ math-field.display-field::part(virtual-keyboard-toggle) { display: none; }
   color: #6b4a0c;
   text-align: center;
 }
+
+/* The sign-in form on a group's own link: the group as text, no choice. */
+.entry-group-fixed { margin: 0 0 12px; }

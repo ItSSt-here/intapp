@@ -27,12 +27,34 @@ export const FIREBASE_CONFIG = {
   appId: "1:1022644149710:web:58a0b5c640cc423f139f9f",
 };
 
+// Every group a student may be in. "electrical" is the single Electrical
+// group from before it split into A and B: still shown for anyone already
+// in it (the lecturer can move them), no longer offered.
 export const GROUPS = {
   software: "הנדסת תוכנה",
   mechanical: "הנדסת מכונות",
-  electrical: "הנדסת חשמל",
+  elecA: "הנדסת חשמל א",
+  elecB: "הנדסת חשמל ב",
   other: "אחר",
+  electrical: "הנדסת חשמל",
 };
+export const ENTRY_GROUPS = ["software", "mechanical", "elecA", "elecB", "other"];
+
+// Each class gets its own link, ?group=<key>, and signs in without choosing
+// a group. null for a link without one (or an unknown one): then they choose.
+export function linkGroup() {
+  const g = new URLSearchParams(location.search).get("group");
+  return ENTRY_GROUPS.includes(g) ? g : null;
+}
+
+// The entry form's group part: the link's group as plain text, or a choice.
+export function groupFieldHtml() {
+  const g = linkGroup();
+  if (g) return `<p class="entry-group-fixed">קבוצה: <b>${GROUPS[g]}</b><input type="hidden" name="group" value="${g}"></p>`;
+  return `<fieldset class="entry-groups"><legend>קבוצה</legend>
+    ${ENTRY_GROUPS.map((k) => `<label><input type="radio" name="group" value="${k}"><span>${GROUPS[k]}</span></label>`).join("")}
+  </fieldset>`;
+}
 
 const STUDENT_KEY = "intapp.student.v1"; // { key, name, group } on this computer
 const SAVE_DELAY = 2500; // saves in quick succession go up as one
@@ -262,11 +284,7 @@ function entryDialog(local) {
           <input name="name" autocomplete="name" maxlength="60" required></label>
         <label class="entry-field"><span>מספר תעודת זהות</span>
           <input name="id" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr" required></label>
-        <fieldset class="entry-groups"><legend>קבוצה</legend>
-          ${Object.entries(GROUPS)
-            .map(([k, v]) => `<label><input type="radio" name="group" value="${k}"><span>${v}</span></label>`)
-            .join("")}
-        </fieldset>
+        ${groupFieldHtml()}
         <p class="entry-note">מספר תעודת הזהות עצמו לא נשמר בשרת ולא מוצג לאף אחד.</p>
         <p class="entry-error" role="alert"></p>
         <div class="dialog-buttons"><button type="submit" class="primary-btn">כניסה</button></div>
