@@ -11,7 +11,9 @@
 - `?test` plays on its own local copy, with no entry and no server; `?test&group=software` shows that group's view.
 - The homework (a separate, plain page, no castle): `homework.html`/`homework.js`/`homework.css`. 15 exercises
   per student (`LISTS` in homework.js: "full", and "sw" for software engineering), saved in `homework/<key>` and
-  `homework/<key>/solves/<n>` (server time). Same `?test` / `?test&group=software`. Locally `npx serve` drops
+  `homework/<key>/solves/<n>` (server time). Deadline: `homeworkConfig/main.deadline`, or the student's own
+  `homework/<key>.extension` (ms); late solves are saved but not counted. Same `?test` / `?test&group=software`,
+  plus `&deadline=<ISO>` / `&ext=<ISO>`. Locally `npx serve` drops
   `.html` and the query: open `/homework?test`.
 
 ## Code map - read only the section you need

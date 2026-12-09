@@ -7,13 +7,28 @@
 <link rel="stylesheet" href="homework.css">
 </head>
 <body>
+  <!-- After the deadline: always on screen, no way to close it. -->
+  <div class="hw-late-bar" id="lateBar" role="alert" hidden></div>
+
   <header class="hw-head">
     <div class="hw-head-main">
       <h1>מטלת בית: אינטגרלים</h1>
       <div class="hw-who" id="who"></div>
+      <div class="hw-deadline" id="deadline" hidden></div>
     </div>
     <div class="hw-score" id="score" hidden></div>
   </header>
+
+  <div class="dialog-backdrop" id="lateDialog" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lateTitle">
+      <h2 id="lateTitle">מועד ההגשה עבר</h2>
+      <p id="lateText"></p>
+      <div class="dialog-buttons">
+        <button type="button" class="primary-btn" id="lateOkBtn">הבנתי, לשמור</button>
+        <button type="button" class="secondary-btn" id="lateCancelBtn">ביטול</button>
+      </div>
+    </div>
+  </div>
 
   <p class="hw-loading" id="loading">טוען…</p>
 

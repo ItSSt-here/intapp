@@ -11,10 +11,16 @@
 //   homework/<key>/solves/<n>   { at, answer }   n = 1..15, written once
 //     at        the server's time of the solve (the rules insist on it)
 //     answer    the LaTeX the student entered
+//   homework/<key>.extension    the student's own deadline (ms), set by the lecturer
+//   homeworkConfig/main         { deadline } (ms), set by the lecturer
 // <key> is the same hash of the ID number as the castle's (cloud.js).
 //
+// The deadline locks nothing: a solve after it is saved, but marked late and
+// not counted, and the student confirms that on every such solve.
+//
 // ?test plays on a local copy with no entry and no server;
-// ?test&group=software shows that group's list.
+// ?test&group=software shows that group's list; &deadline=2026-12-20T23:59
+// and &ext=... set the deadline and an extension.
 // ---------------------------------------------------------------------------
 
 import "https://esm.run/mathlive@0.110.0"; // registers the <math-field> custom element
@@ -72,7 +78,8 @@ const TEST_KEY = "intapp.hw.test.v1";
 const within = (ms, promise) =>
   Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 
-// Each backend: load(key) -> { doc, solves } | null, create(key, doc), solve(key, n, answer) -> time.
+// Each backend: load(key) -> { doc, solves } | null, create(key, doc),
+// solve(key, n, answer) -> time, config() -> { deadline }.
 const server = {
   async load(key) {
     return withUser(async ({ fs, db }) => {
@@ -90,10 +97,20 @@ const server = {
   async create(key, doc) {
     return withUser(({ fs, db }) => fs.setDoc(fs.doc(db, "homework", key), { ...doc, createdAt: fs.serverTimestamp() }));
   },
+  // The time that counts is the server's: read it back.
   async solve(key, n, answer) {
-    await withUser(({ fs, db }) =>
-      fs.setDoc(fs.doc(db, "homework", key, "solves", String(n)), { at: fs.serverTimestamp(), answer }));
-    return Date.now();
+    return withUser(async ({ fs, db }) => {
+      const ref = fs.doc(db, "homework", key, "solves", String(n));
+      await fs.setDoc(ref, { at: fs.serverTimestamp(), answer });
+      const snap = await fs.getDoc(ref);
+      return snap.data()?.at?.toMillis?.() ?? Date.now();
+    });
+  },
+  async config() {
+    return withUser(async ({ fs, db }) => {
+      const snap = await fs.getDoc(fs.doc(db, "homeworkConfig", "main"));
+      return snap.exists() ? snap.data() : {};
+    });
   },
 };
 
@@ -122,6 +139,10 @@ const local = {
     all[key].solves[n] = { at, answer };
     this.write(all);
     return at;
+  },
+  async config() {
+    const d = Date.parse(params.get("deadline") || "");
+    return Number.isFinite(d) ? { deadline: d } : {};
   },
 };
 
@@ -238,6 +259,8 @@ async function start() {
       await local.create(key, { name: "בדיקה", group, list: listFor(group), problems: JSON.stringify(makeProblems(listFor(group))) });
       data = await local.load(key);
     }
+    const ext = Date.parse(params.get("ext") || "");
+    if (Number.isFinite(ext)) data.doc.extension = ext;
     return { student: { key, name: "בדיקה", group }, data };
   }
   const student = readStudent();
@@ -266,11 +289,20 @@ const nextBtn = $("nextBtn");
 const feedbackEl = $("feedback");
 const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
 
-const state = { student: null, problems: [], solves: {}, cur: 0, saving: false };
+// deadline: this student's (their extension, else everyone's), ms or null.
+const state = { student: null, problems: [], solves: {}, cur: 0, saving: false, deadline: null, extended: false };
 let gradedValue = null; // the field's content when last graded
 
 const solved = (i) => Boolean(state.solves[i + 1]);
-const solvedCount = () => state.problems.filter((_, i) => solved(i)).length;
+const isLate = (at) => state.deadline != null && at > state.deadline;
+const pastDeadline = () => isLate(Date.now());
+// "open" | "counted" | "late" - a solve's time is the server's.
+const statusOf = (i) => (!solved(i) ? "open" : isLate(state.solves[i + 1].at) ? "late" : "counted");
+const countOf = (status) => state.problems.filter((_, i) => statusOf(i) === status).length;
+const STATUS_TEXT = { counted: "✓ נפתר – נחשב", late: "נפתר באיחור – לא נחשב", open: "לא נפתר עדיין" };
+const LIST_TEXT = { counted: "✓ נחשב", late: "באיחור – לא נחשב", open: "לא נפתר עדיין" };
+const fmtTime = (ms) =>
+  new Date(ms).toLocaleString("he-IL", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 function setFeedback(html, kind = "") {
   feedbackEl.innerHTML = html;
@@ -287,20 +319,42 @@ function renderHeader() {
   });
   const score = $("score");
   score.hidden = false;
-  score.innerHTML = `נפתרו <b>${solvedCount()}</b> מתוך ${state.problems.length}`;
+  const late = countOf("late");
+  score.innerHTML = `<div>נחשבים לציון: <b>${countOf("counted")}</b> מתוך ${state.problems.length}</div>` +
+    (late ? `<div class="hw-score-late">נפתרו באיחור (לא נחשבים): ${late}</div>` : "");
+
+  // The deadline: a line under the name before it, a fixed bar after it.
+  const when = state.deadline != null ? fmtTime(state.deadline) : "";
+  const whose = state.extended ? "מועד ההגשה שלכם (הארכה אישית)" : "מועד ההגשה";
+  $("deadline").hidden = state.deadline == null || pastDeadline();
+  $("deadline").innerHTML = `${whose}: <b>${when}</b>`;
+  $("lateBar").hidden = !pastDeadline();
+  $("lateBar").innerHTML = `<b>${whose} (${when}) עבר.</b> תרגילים שנפתרים מעכשיו נשמרים, אבל <b>לא נחשבים לציון</b>. הארכה ניתנת רק על ידי המרצה.`;
 }
 
 function renderList() {
   $("list").innerHTML = state.problems
     .map((_, i) => {
-      const done = solved(i);
-      return `<button type="button" class="hw-item${done ? " done" : ""}${i === state.cur ? " current" : ""}" data-i="${i}"
+      const st = statusOf(i);
+      return `<button type="button" class="hw-item ${st}${i === state.cur ? " current" : ""}" data-i="${i}"
         ${i === state.cur ? 'aria-current="true"' : ""}>
         <span class="hw-item-num">תרגיל ${i + 1}</span>
-        <span class="hw-item-status">${done ? "✓ נפתר" : "לא נפתר עדיין"}</span>
+        <span class="hw-item-status">${LIST_TEXT[st]}</span>
       </button>`;
     })
     .join("");
+}
+
+function renderStatus() {
+  const st = statusOf(state.cur);
+  $("status").innerHTML = `<span class="hw-badge ${st}">${STATUS_TEXT[st]}</span>`;
+}
+
+// Everything that depends on the clock (the deadline may pass while the page is open).
+function renderAll() {
+  renderHeader();
+  renderList();
+  renderStatus();
 }
 
 function showExercise(i) {
@@ -312,15 +366,14 @@ function showExercise(i) {
   gradedValue = null;
   setFeedback("");
   setAnswerMenu(false);
+  renderStatus();
   if (sol) {
-    $("status").innerHTML = `<span class="hw-badge done">✓ נפתר</span>`;
     answerField.value = sol.answer;
     answerField.readOnly = true;
     checkBtn.hidden = true;
     $("answerHint").hidden = true;
     $("answerMenuBtn").hidden = true;
   } else {
-    $("status").innerHTML = `<span class="hw-badge">לא נפתר עדיין</span>`;
     answerField.value = "";
     answerField.readOnly = false;
     checkBtn.hidden = false;
@@ -328,8 +381,8 @@ function showExercise(i) {
     $("answerHint").hidden = false;
     $("answerMenuBtn").hidden = false;
   }
-  answerField.classList.remove("correct", "incorrect");
-  if (sol) answerField.classList.add("correct");
+  answerField.classList.remove("correct", "incorrect", "late");
+  if (sol) answerField.classList.add(isLate(sol.at) ? "late" : "correct");
   updateNextBtn();
   renderList();
   if (!sol) answerField.focus();
@@ -375,10 +428,18 @@ async function check() {
     return;
   }
 
-  // Correct: it counts once the server has it.
+  // Correct. After the deadline the student confirms, every time, that it
+  // won't count; it is saved only then.
   const i = state.cur;
   state.saving = true;
   checkBtn.disabled = true;
+  if (pastDeadline() && !(await confirmLate())) {
+    state.saving = false;
+    checkBtn.disabled = false;
+    gradedValue = null;
+    setFeedback("התשובה נכונה, אבל לא נשמרה. אפשר לשמור אותה בכל רגע בלחיצה על בדיקה.", "unreadable");
+    return;
+  }
   setFeedback("נכון! שומרים…", "saving");
   try {
     const at = await within(15000, backend.solve(state.student.key, i + 1, latex));
@@ -394,8 +455,30 @@ async function check() {
   state.saving = false;
   renderHeader();
   showExercise(i);
-  setFeedback(solvedCount() === state.problems.length ? "נכון! הפתרון נשמר. סיימתם את כל התרגילים." : "נכון! הפתרון נשמר.", "good");
+  const allDone = state.problems.every((_, j) => solved(j)) ? " סיימתם את כל התרגילים." : "";
+  if (statusOf(i) === "late") setFeedback(`הפתרון נשמר, אבל <b>לא נחשב לציון</b> - הוא נפתר אחרי מועד ההגשה.${allDone}`, "late");
+  else setFeedback(`נכון! הפתרון נשמר ונחשב לציון.${allDone}`, "good");
   if (!nextBtn.hidden) nextBtn.focus();
+}
+
+// "Saved, but not counted": resolves true for "I understand, save", false for cancel.
+function confirmLate() {
+  const dlg = $("lateDialog");
+  $("lateText").innerHTML = `התשובה נכונה. אבל ${state.extended ? "מועד ההגשה שלכם" : "מועד ההגשה"} (${fmtTime(state.deadline)}) עבר, ולכן התרגיל יישמר כ"נפתר באיחור" ו<b>לא ייחשב לציון</b>.`;
+  dlg.hidden = false;
+  $("lateOkBtn").focus();
+  return new Promise((resolve) => {
+    const done = (ok) => {
+      dlg.hidden = true;
+      $("lateOkBtn").onclick = $("lateCancelBtn").onclick = dlg.onkeydown = null;
+      resolve(ok);
+    };
+    $("lateOkBtn").onclick = () => done(true);
+    $("lateCancelBtn").onclick = () => done(false);
+    dlg.onkeydown = (e) => {
+      if (e.key === "Escape") done(false);
+    };
+  });
 }
 
 checkBtn.addEventListener("click", check);
@@ -463,6 +546,15 @@ if (virtualKeyboard) {
 
 const got = await start();
 if (got) {
+  let config = {};
+  try {
+    config = await within(10000, backend.config());
+  } catch (e) {
+    console.warn("homework: no deadline from the server", e);
+  }
+  const ext = got.data.doc.extension;
+  state.extended = typeof ext === "number";
+  state.deadline = state.extended ? ext : typeof config.deadline === "number" ? config.deadline : null;
   state.student = got.student;
   state.problems = JSON.parse(got.data.doc.problems);
   state.solves = got.data.solves || {};
@@ -471,6 +563,7 @@ if (got) {
   renderHeader();
   const first = state.problems.findIndex((_, i) => !solved(i));
   showExercise(first >= 0 ? first : 0);
+  setInterval(renderAll, 30000); // the deadline may pass while the page is open
 }
 
 // ?test: the right answer for the current exercise, for trying the page out.

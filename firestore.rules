@@ -47,9 +47,17 @@ service cloud.firestore {
       allow delete: if isLecturer();
     }
 
+    // homeworkConfig/main: { deadline } in ms. Everyone reads it; only the
+    // lecturer sets it.
+    match /homeworkConfig/{doc} {
+      allow get: if request.auth != null;
+      allow write: if isLecturer();
+    }
+
     // homework/<key>: the integrals homework (homework.js), one document per
     // student under the same key. The student creates it once, with their
-    // exercises; after that only the lecturer changes or deletes it.
+    // exercises; after that only the lecturer changes it (an `extension`, the
+    // student's own deadline in ms) or deletes it.
     // homework/<key>/solves/<n>: one per solved exercise (1..15), written once,
     // stamped with the server's time - nobody can move a solve earlier.
     match /homework/{key} {

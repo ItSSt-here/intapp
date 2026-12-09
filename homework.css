@@ -88,7 +88,8 @@ button { font: inherit; }
 .hw-item.current { border-color: var(--accent); background: var(--accent-tint); font-weight: 600; }
 .hw-item-num { white-space: nowrap; }
 .hw-item-status { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
-.hw-item.done .hw-item-status { color: var(--good); font-weight: 600; }
+.hw-item.counted .hw-item-status { color: var(--good); font-weight: 600; }
+.hw-item.late .hw-item-status { color: var(--near); font-weight: 600; }
 
 .hw-work { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
@@ -110,7 +111,8 @@ button { font: inherit; }
   border: 1px solid var(--border);
   color: var(--muted);
 }
-.hw-badge.done { color: var(--good); background: var(--good-bg); border-color: #b9dcc6; font-weight: 600; }
+.hw-badge.counted { color: var(--good); background: var(--good-bg); border-color: #b9dcc6; font-weight: 600; }
+.hw-badge.late { color: var(--near); background: var(--near-bg); border-color: #ecd6a6; font-weight: 600; }
 
 .hw-buttons { display: flex; gap: 10px; margin-top: 16px; }
 .primary-btn, .secondary-btn {
@@ -129,7 +131,7 @@ button { font: inherit; }
 .hw-feedback:empty { display: none; }
 .hw-feedback { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); }
 .hw-feedback.good { color: var(--good); background: var(--good-bg); border-color: #b9dcc6; }
-.hw-feedback.near { color: var(--near); background: var(--near-bg); border-color: #ecd6a6; }
+.hw-feedback.near, .hw-feedback.late { color: var(--near); background: var(--near-bg); border-color: #ecd6a6; }
 .hw-feedback.wrong { color: var(--bad); background: var(--bad-bg); border-color: #f1c3be; }
 .hw-feedback.unreadable, .hw-feedback.saving { color: var(--muted); }
 
@@ -154,6 +156,7 @@ math-field.input-field {
 math-field.input-field:focus-within { border-color: var(--accent); outline: none; }
 math-field.input-field.correct { border-color: var(--good); background: var(--good-bg); }
 math-field.input-field.incorrect { border-color: var(--bad); }
+math-field.input-field.late { border-color: #ecd6a6; background: var(--near-bg); }
 math-field.input-field::part(menu-toggle) { display: none; }
 math-field.input-field::part(virtual-keyboard-toggle) {
   color: var(--accent);
@@ -274,4 +277,18 @@ math-field.display-field::part(virtual-keyboard-toggle) { display: none; }
   .hw-list { position: static; display: grid; grid-template-columns: repeat(5, 1fr); }
   .hw-item { flex-direction: column; align-items: center; text-align: center; gap: 0; }
   math-field.display-field { font-size: 1.4rem; }
+}
+
+/* ---- the deadline ---- */
+.hw-deadline { margin-top: 2px; font-size: 0.9rem; }
+.hw-score-late { font-size: 0.85rem; color: var(--near); margin-top: 2px; }
+.hw-late-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 10px 24px;
+  background: var(--near-bg);
+  border-bottom: 1px solid #ecd6a6;
+  color: #6b4a0c;
+  text-align: center;
 }
