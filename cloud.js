@@ -44,7 +44,7 @@ const within = (ms, promise) =>
 // --- Firebase, loaded on first use ------------------------------------------
 
 let fbPromise = null;
-function connect() {
+export function connect() {
   fbPromise ||= (async () => {
     const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
     const [appMod, au, fs] = await Promise.all(
@@ -63,7 +63,7 @@ function connect() {
 }
 
 // A write refused because the anonymous account is gone: a new one, once.
-async function withUser(fn) {
+export async function withUser(fn) {
   const fb = await connect();
   if (!fb.auth.currentUser) await fb.au.signInAnonymously(fb.auth);
   try {

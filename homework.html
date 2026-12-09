@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מטלת בית: אינטגרלים</title>
+<link rel="stylesheet" href="homework.css">
+</head>
+<body>
+  <header class="hw-head">
+    <div class="hw-head-main">
+      <h1>מטלת בית: אינטגרלים</h1>
+      <div class="hw-who" id="who"></div>
+    </div>
+    <div class="hw-score" id="score" hidden></div>
+  </header>
+
+  <p class="hw-loading" id="loading">טוען…</p>
+
+  <div class="hw-layout" id="layout" hidden>
+    <nav class="hw-list" id="list" aria-label="התרגילים"></nav>
+
+    <main class="hw-work">
+      <section class="hw-card">
+        <div class="hw-card-top">
+          <h2 class="hw-num" id="num"></h2>
+          <div class="hw-status" id="status"></div>
+        </div>
+        <div class="hw-label">חשבו את האינטגרל</div>
+        <math-field id="problem" read-only class="display-field" dir="ltr"></math-field>
+      </section>
+
+      <section class="hw-card">
+        <div class="hw-label">התשובה שלך</div>
+        <div class="answer-hint" id="answerHint">כתבו <b dir="ltr">ln</b> ללוגריתם ו-<b dir="ltr">| |</b> לערך מוחלט. סימנים נוספים בכפתור <span class="field-menu-btn" aria-hidden="true">▾</span>, ומקלדת מתמטית בכפתור <span class="kb-hint-icon" aria-hidden="true">⌨</span>. ה-<bdi dir="ltr">+C</bdi> לא חובה. אפשר ללחוץ <b>Enter</b> לבדיקה.</div>
+        <span class="field-wrap" id="answerFieldWrap">
+          <math-field id="answer" class="input-field" dir="ltr" virtual-keyboard-mode="onfocus"></math-field>
+          <button type="button" class="field-menu-btn" id="answerMenuBtn" title="סימנים נוספים" aria-label="סימנים נוספים" aria-expanded="false">▾</button>
+          <div class="field-menu" id="answerMenu" dir="ltr" hidden>
+            <button type="button" class="field-menu-item" data-insert="\sqrt{#0}" title="שורש">√</button>
+            <button type="button" class="field-menu-item" data-insert="\sqrt[#0]{#1}" title="שורש n">ⁿ√</button>
+            <button type="button" class="field-menu-item" data-insert="\frac{#0}{#1}" title="שבר">a⁄b</button>
+            <button type="button" class="field-menu-item" data-insert="^{#0}" title="חזקה">x²</button>
+            <button type="button" class="field-menu-item" data-insert="e^{#0}" title="e בחזקה">eˣ</button>
+            <button type="button" class="field-menu-item" data-insert="\ln\left|#0\right|" title="ln">ln</button>
+            <button type="button" class="field-menu-item" data-insert="\left|#0\right|" title="ערך מוחלט">|x|</button>
+            <button type="button" class="field-menu-item" data-insert="\sin\left(#0\right)" title="sin">sin</button>
+            <button type="button" class="field-menu-item" data-insert="\cos\left(#0\right)" title="cos">cos</button>
+            <button type="button" class="field-menu-item" data-insert="\tan\left(#0\right)" title="tan">tan</button>
+            <button type="button" class="field-menu-item" data-insert="\cot\left(#0\right)" title="cot">cot</button>
+            <button type="button" class="field-menu-item" data-insert="\arctan\left(#0\right)" title="arctan">arctan</button>
+            <button type="button" class="field-menu-item" data-insert="\arcsin\left(#0\right)" title="arcsin">arcsin</button>
+          </div>
+        </span>
+        <div class="hw-buttons">
+          <button type="button" id="checkBtn" class="primary-btn">בדיקה</button>
+          <button type="button" id="nextBtn" class="secondary-btn" hidden>לתרגיל הבא ←</button>
+        </div>
+        <div class="hw-feedback" id="feedback" role="status"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="homework.js"></script>
+</body>
+</html>

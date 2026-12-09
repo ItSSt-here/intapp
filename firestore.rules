@@ -46,5 +46,36 @@ service cloud.firestore {
         || (isLecturer() && validProfile());
       allow delete: if isLecturer();
     }
+
+    // homework/<key>: the integrals homework (homework.js), one document per
+    // student under the same key. The student creates it once, with their
+    // exercises; after that only the lecturer changes or deletes it.
+    // homework/<key>/solves/<n>: one per solved exercise (1..15), written once,
+    // stamped with the server's time - nobody can move a solve earlier.
+    match /homework/{key} {
+      allow get: if request.auth != null;
+      allow list: if isLecturer();
+      allow create: if request.auth != null
+        && key.matches("^[0-9a-f]{64}$")
+        && request.resource.data.keys().hasOnly(["name", "group", "list", "problems", "createdAt"])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.group in ["software", "mechanical", "electrical", "other"]
+        && request.resource.data.list in ["full", "sw"]
+        && request.resource.data.problems is string && request.resource.data.problems.size() < 100000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isLecturer();
+
+      match /solves/{n} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && n.matches("^([1-9]|1[0-5])$")
+          && exists(/databases/$(database)/documents/homework/$(key))
+          && request.resource.data.keys().hasOnly(["at", "answer"])
+          && request.resource.data.at == request.time
+          && request.resource.data.answer is string && request.resource.data.answer.size() < 2000;
+        allow delete: if isLecturer();
+      }
+    }
   }
 }
