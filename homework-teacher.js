@@ -1,10 +1,10 @@
-// The lecturer's homework page: who solved what and when, the deadline for
-// everyone, an extension per student, and a CSV export. Sign-in is with
+// The lecturer's homework page: who solved what and when, a deadline per
+// group, an extension per student, and a CSV export. Sign-in is with
 // Google; the rules (firestore.rules) let only the lecturer list the
-// homework, read the solves, and set deadlines.
+// homework, read the solves, and set deadlines (homeworkConfig/<group>).
 //
 // A solve counts when the server's time of it is no later than the
-// student's deadline: their extension if they have one, else everyone's.
+// student's deadline: their extension if they have one, else their group's.
 import { FIREBASE_VERSION, FIREBASE_CONFIG, GROUPS, ENTRY_GROUPS, validId, idKey } from "./cloud.js";
 import { LISTS, listFor, TOPICS, notTaught } from "./homework-lists.js";
 
@@ -17,7 +17,7 @@ const N = 15;
 
 let fb = null;
 let students = []; // { key, name, group, list, extension, solves: { n: ms } }
-let deadline = null; // everyone's, ms
+let deadlines = {}; // per group, ms
 let tab = "software";
 let found = null; // the key the ID search found
 let editing = null; // the key whose extension is being edited
@@ -67,10 +67,11 @@ async function signIn() {
 async function load() {
   $("status").textContent = "טוען…";
   const { fs, db } = fb;
-  const [hw, solves, cfg] = await Promise.all([
+  const groups = Object.keys(GROUPS);
+  const [hw, solves, ...cfgs] = await Promise.all([
     fs.getDocs(fs.collection(db, "homework")),
     fs.getDocs(fs.collectionGroup(db, "solves")),
-    fs.getDoc(fs.doc(db, "homeworkConfig", "main")),
+    ...groups.map((g) => fs.getDoc(fs.doc(db, "homeworkConfig", g))),
   ]);
   const byKey = {};
   students = hw.docs.map((d) => {
@@ -91,12 +92,17 @@ async function load() {
     if (st) st.solves[d.id] = d.data().at?.toMillis?.() ?? null;
   });
   students.sort((a, b) => a.name.localeCompare(b.name, "he"));
-  deadline = cfg.exists() && typeof cfg.data().deadline === "number" ? cfg.data().deadline : null;
+  deadlines = {};
+  groups.forEach((g, i) => {
+    const d = cfgs[i].exists() ? cfgs[i].data().deadline : null;
+    if (typeof d === "number") deadlines[g] = d;
+  });
   $("status").textContent = "";
   render();
 }
 
-const deadlineOf = (st) => st.extension ?? deadline;
+const groupDeadline = (g) => deadlines[g] ?? null;
+const deadlineOf = (st) => st.extension ?? groupDeadline(st.group);
 // "counted" | "late" | "" for exercise n (1-based).
 function statusOf(st, n) {
   const at = st.solves[n];
@@ -117,9 +123,12 @@ const fromInput = (v) => (v ? new Date(v).getTime() : NaN);
 
 // --- the table ----------------------------------------------------------------
 
+// The deadline of the group whose tab is open.
 function renderDeadline() {
+  const deadline = groupDeadline(tab);
+  $("deadlineLabel").textContent = `מועד ההגשה – ${GROUPS[tab] || tab}:`;
   $("deadlineNow").textContent = deadline == null ? "לא נקבע (כל פתרון נחשב)" : fmt(deadline, true);
-  if (deadline != null && document.activeElement !== $("deadlineInput")) $("deadlineInput").value = toInput(deadline);
+  if (document.activeElement !== $("deadlineInput")) $("deadlineInput").value = deadline != null ? toInput(deadline) : "";
   $("deadlineClear").hidden = deadline == null;
 }
 
@@ -134,7 +143,8 @@ function renderTabs() {
 
 function extensionCell(st) {
   if (editing === st.key) {
-    const start = st.extension ?? (deadline != null ? deadline + 7 * 864e5 : Date.now() + 7 * 864e5);
+    const d = groupDeadline(st.group);
+    const start = st.extension ?? (d != null ? d + 7 * 864e5 : Date.now() + 7 * 864e5);
     return `<td class="t-ext t-row-actions">
       <input type="datetime-local" class="t-ext-input" value="${toInput(start)}">
       <button type="button" class="t-btn t-ext-save">שמירה</button>
@@ -205,12 +215,13 @@ $("deadlineForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const ms = fromInput($("deadlineInput").value);
   if (!Number.isFinite(ms)) return;
-  if (!confirm(`לקבוע את מועד ההגשה לכולם ל-${fmt(ms, true)}?`)) return;
+  const g = tab;
+  if (!confirm(`לקבוע את מועד ההגשה של ${GROUPS[g]} ל-${fmt(ms, true)}?`)) return;
   try {
-    await fb.fs.setDoc(fb.fs.doc(fb.db, "homeworkConfig", "main"), { deadline: ms });
-    deadline = ms;
+    await fb.fs.setDoc(fb.fs.doc(fb.db, "homeworkConfig", g), { deadline: ms });
+    deadlines[g] = ms;
     render();
-    $("status").textContent = "מועד ההגשה נשמר.";
+    $("status").textContent = `מועד ההגשה של ${GROUPS[g]} נשמר.`;
   } catch (err) {
     console.warn(err);
     alert("השמירה נכשלה.");
@@ -218,10 +229,11 @@ $("deadlineForm").addEventListener("submit", async (e) => {
 });
 
 $("deadlineClear").addEventListener("click", async () => {
-  if (!confirm("להסיר את מועד ההגשה? בלי מועד, כל פתרון נחשב.")) return;
+  const g = tab;
+  if (!confirm(`להסיר את מועד ההגשה של ${GROUPS[g]}? בלי מועד, כל פתרון נחשב.`)) return;
   try {
-    await fb.fs.setDoc(fb.fs.doc(fb.db, "homeworkConfig", "main"), {});
-    deadline = null;
+    await fb.fs.setDoc(fb.fs.doc(fb.db, "homeworkConfig", g), {});
+    delete deadlines[g];
     $("deadlineInput").value = "";
     render();
   } catch (err) {
@@ -369,9 +381,9 @@ $("signInBtn").addEventListener("click", signIn);
 // Test hook for the preview only: ?debug draws the table from sample data
 // (no sign-in, no server - the real data stays behind the rules).
 if (new URLSearchParams(location.search).has("debug")) {
-  window.__hwTeacher = (list, everyone = null) => {
+  window.__hwTeacher = (list, byGroup = {}) => {
     students = list.map((s) => ({ extension: null, solves: {}, list: listFor(s.group), ...s }));
-    deadline = everyone;
+    deadlines = { ...byGroup };
     $("signIn").hidden = true;
     $("board").hidden = false;
     render();

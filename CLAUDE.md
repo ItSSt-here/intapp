@@ -16,7 +16,7 @@
   page `homework-teacher.html`/`.js` (uses teacher.css; `?debug` + `__hwTeacher(list, deadline)` for sample
   data), and `homework-lists.js` (the two lists and their topic names). 15 exercises
   per student (`LISTS`: "full", and "sw" for software engineering), saved in `homework/<key>` and
-  `homework/<key>/solves/<n>` (server time). Deadline: `homeworkConfig/main.deadline`, or the student's own
+  `homework/<key>/solves/<n>` (server time). Deadline: per group, `homeworkConfig/<group>.deadline` (set on the tab of that group), or the student's own
   `homework/<key>.extension` (ms); late solves are saved but not counted. Same `?test` / `?test&group=software`,
   plus `&deadline=<ISO>` / `&ext=<ISO>`. `NOT_TAUGHT` in homework-lists.js (per group, exercise numbers) marks
   exercises "not taught yet" on both pages - marked, not locked; the lecturer asks to change it after lectures. Locally `npx serve` drops

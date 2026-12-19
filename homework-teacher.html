@@ -21,14 +21,6 @@
     </section>
 
     <section id="board" hidden>
-      <form class="t-deadline" id="deadlineForm">
-        <span>מועד ההגשה לכולם:</span>
-        <b id="deadlineNow"></b>
-        <input type="datetime-local" id="deadlineInput" required>
-        <button type="submit" class="t-btn primary">שמירה</button>
-        <button type="button" class="t-link" id="deadlineClear">הסרת המועד</button>
-      </form>
-
       <div class="t-bar">
         <div class="t-tabs" id="tabs" role="tablist"></div>
         <div class="t-actions">
@@ -40,9 +32,16 @@
           <button type="button" id="exportBtn" class="t-btn">ייצוא לאקסל</button>
         </div>
       </div>
+      <form class="t-deadline" id="deadlineForm">
+        <span id="deadlineLabel">מועד ההגשה:</span>
+        <b id="deadlineNow"></b>
+        <input type="datetime-local" id="deadlineInput" required>
+        <button type="submit" class="t-btn primary">שמירה</button>
+        <button type="button" class="t-link" id="deadlineClear">הסרת המועד</button>
+      </form>
       <p class="t-status" id="status"></p>
       <div class="t-table-wrap"><table class="t-table" id="table"></table></div>
-      <p class="t-legend"><span class="t-cell high">✓</span> = נפתר בזמן ונחשב. <span class="t-cell mid">איחור</span> = נפתר אחרי המועד של הסטודנט, לא נחשב. מעבר עם העכבר על תא מראה מתי נפתר. "מועד אישי" = הארכה; בלעדיה חל המועד לכולם. הארכה נחשבת גם לפתרונות שכבר הוגשו.</p>
+      <p class="t-legend"><span class="t-cell high">✓</span> = נפתר בזמן ונחשב. <span class="t-cell mid">איחור</span> = נפתר אחרי המועד של הסטודנט, לא נחשב. מעבר עם העכבר על תא מראה מתי נפתר. "מועד אישי" = הארכה; בלעדיה חל מועד הקבוצה. הארכה נחשבת גם לפתרונות שכבר הוגשו.</p>
     </section>
   </main>
 

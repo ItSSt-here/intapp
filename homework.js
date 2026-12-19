@@ -12,7 +12,7 @@
 //     at        the server's time of the solve (the rules insist on it)
 //     answer    the LaTeX the student entered
 //   homework/<key>.extension    the student's own deadline (ms), set by the lecturer
-//   homeworkConfig/main         { deadline } (ms), set by the lecturer
+//   homeworkConfig/<group>      { deadline } (ms) for that group, set by the lecturer
 // <key> is the same hash of the ID number as the castle's (cloud.js).
 //
 // The deadline locks nothing: a solve after it is saved, but marked late and
@@ -67,7 +67,7 @@ const within = (ms, promise) =>
   Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 
 // Each backend: load(key) -> { doc, solves } | null, create(key, doc),
-// solve(key, n, answer) -> time, config() -> { deadline }.
+// solve(key, n, answer) -> time, config(group) -> { deadline }.
 const server = {
   async load(key) {
     return withUser(async ({ fs, db }) => {
@@ -94,9 +94,9 @@ const server = {
       return snap.data()?.at?.toMillis?.() ?? Date.now();
     });
   },
-  async config() {
+  async config(group) {
     return withUser(async ({ fs, db }) => {
-      const snap = await fs.getDoc(fs.doc(db, "homeworkConfig", "main"));
+      const snap = await fs.getDoc(fs.doc(db, "homeworkConfig", group));
       return snap.exists() ? snap.data() : {};
     });
   },
@@ -273,7 +273,7 @@ const nextBtn = $("nextBtn");
 const feedbackEl = $("feedback");
 const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
 
-// deadline: this student's (their extension, else everyone's), ms or null.
+// deadline: this student's (their extension, else their group's), ms or null.
 const state = { student: null, problems: [], solves: {}, cur: 0, saving: false, deadline: null, extended: false };
 let gradedValue = null; // the field's content when last graded
 
@@ -537,7 +537,7 @@ const got = await start();
 if (got) {
   let config = {};
   try {
-    config = await within(10000, backend.config());
+    config = await within(10000, backend.config(got.student.group));
   } catch (e) {
     console.warn("homework: no deadline from the server", e);
   }

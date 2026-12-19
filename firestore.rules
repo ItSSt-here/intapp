@@ -47,7 +47,7 @@ service cloud.firestore {
       allow delete: if isLecturer();
     }
 
-    // homeworkConfig/main: { deadline } in ms. Everyone reads it; only the
+    // homeworkConfig/<group>: { deadline } in ms. Everyone reads it; only the
     // lecturer sets it.
     match /homeworkConfig/{doc} {
       allow get: if request.auth != null;
