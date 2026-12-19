@@ -90,6 +90,8 @@ button { font: inherit; }
 .hw-item-status { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 .hw-item.counted .hw-item-status { color: var(--good); font-weight: 600; }
 .hw-item.late .hw-item-status { color: var(--near); font-weight: 600; }
+.hw-item.untaught { background: #f1f1f1; color: var(--muted); }
+.hw-item.untaught.current { background: #e6e6e6; }
 
 .hw-work { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
@@ -113,6 +115,7 @@ button { font: inherit; }
 }
 .hw-badge.counted { color: var(--good); background: var(--good-bg); border-color: #b9dcc6; font-weight: 600; }
 .hw-badge.late { color: var(--near); background: var(--near-bg); border-color: #ecd6a6; font-weight: 600; }
+.hw-badge.untaught { color: #555; background: #ececec; border-color: #d4d4d4; font-weight: 600; }
 
 .hw-buttons { display: flex; gap: 10px; margin-top: 16px; }
 .primary-btn, .secondary-btn {

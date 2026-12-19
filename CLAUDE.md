@@ -18,7 +18,8 @@
   per student (`LISTS`: "full", and "sw" for software engineering), saved in `homework/<key>` and
   `homework/<key>/solves/<n>` (server time). Deadline: `homeworkConfig/main.deadline`, or the student's own
   `homework/<key>.extension` (ms); late solves are saved but not counted. Same `?test` / `?test&group=software`,
-  plus `&deadline=<ISO>` / `&ext=<ISO>`. Locally `npx serve` drops
+  plus `&deadline=<ISO>` / `&ext=<ISO>`. `NOT_TAUGHT` in homework-lists.js (per group, exercise numbers) marks
+  exercises "not taught yet" on both pages - marked, not locked; the lecturer asks to change it after lectures. Locally `npx serve` drops
   `.html` and the query: open `/homework?test`.
 
 ## Code map - read only the section you need

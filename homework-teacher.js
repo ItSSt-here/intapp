@@ -6,7 +6,7 @@
 // A solve counts when the server's time of it is no later than the
 // student's deadline: their extension if they have one, else everyone's.
 import { FIREBASE_VERSION, FIREBASE_CONFIG, GROUPS, ENTRY_GROUPS, validId, idKey } from "./cloud.js";
-import { LISTS, listFor, TOPICS } from "./homework-lists.js";
+import { LISTS, listFor, TOPICS, notTaught } from "./homework-lists.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -151,7 +151,7 @@ function render() {
   const list = students.filter((s) => s.group === tab);
   const gens = LISTS[listFor(tab)];
   const head = `<tr><th class="t-name">שם</th><th class="t-when">פתרון אחרון</th>
-    ${gens.map((g, i) => `<th class="t-room" title="${esc(TOPICS[g] || g)}"><b>${i + 1}</b><span class="t-sub">${esc(TOPICS[g] || g)}</span></th>`).join("")}
+    ${gens.map((g, i) => `<th class="t-room${notTaught(tab, i + 1) ? " t-untaught" : ""}" title="${esc(TOPICS[g] || g)}${notTaught(tab, i + 1) ? " - מסומן לסטודנטים: עוד לא נלמד" : ""}"><b>${i + 1}</b><span class="t-sub">${esc(TOPICS[g] || g)}${notTaught(tab, i + 1) ? "<br>עוד לא נלמד" : ""}</span></th>`).join("")}
     <th class="t-room">נחשבים<span class="t-sub">מתוך ${N}</span></th><th class="t-room">באיחור</th><th>מועד אישי</th><th></th></tr>`;
   const rows = list
     .map((st) => {

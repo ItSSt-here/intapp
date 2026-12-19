@@ -36,7 +36,7 @@ import {
   generateTopExercise,
 } from "./math.js";
 import { withUser, validId, idKey, GROUPS, groupFieldHtml } from "./cloud.js";
-import { LISTS, listFor } from "./homework-lists.js";
+import { LISTS, listFor, notTaught } from "./homework-lists.js";
 
 MathfieldElement.fontsDirectory = "https://cdn.jsdelivr.net/npm/mathlive@0.110.0/fonts";
 MathfieldElement.soundsDirectory = null;
@@ -282,9 +282,13 @@ const isLate = (at) => state.deadline != null && at > state.deadline;
 const pastDeadline = () => isLate(Date.now());
 // "open" | "counted" | "late" - a solve's time is the server's.
 const statusOf = (i) => (!solved(i) ? "open" : isLate(state.solves[i + 1].at) ? "late" : "counted");
+// Not taught yet in this student's group: marked, not locked.
+const untaught = (i) => notTaught(state.student.group, i + 1);
+// What the page shows: an open exercise not taught yet is marked as such.
+const shownStatus = (i) => (statusOf(i) === "open" && untaught(i) ? "untaught" : statusOf(i));
 const countOf = (status) => state.problems.filter((_, i) => statusOf(i) === status).length;
-const STATUS_TEXT = { counted: "✓ נפתר – נחשב", late: "נפתר באיחור – לא נחשב", open: "לא נפתר עדיין" };
-const LIST_TEXT = { counted: "✓ נחשב", late: "באיחור – לא נחשב", open: "לא נפתר עדיין" };
+const STATUS_TEXT = { counted: "✓ נפתר – נחשב", late: "נפתר באיחור – לא נחשב", open: "לא נפתר עדיין", untaught: "עוד לא נלמד – אל תנסו לפתור עדיין" };
+const LIST_TEXT = { counted: "✓ נחשב", late: "באיחור – לא נחשב", open: "לא נפתר עדיין", untaught: "עוד לא נלמד" };
 const fmtTime = (ms) =>
   new Date(ms).toLocaleString("he-IL", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -319,7 +323,7 @@ function renderHeader() {
 function renderList() {
   $("list").innerHTML = state.problems
     .map((_, i) => {
-      const st = statusOf(i);
+      const st = shownStatus(i);
       return `<button type="button" class="hw-item ${st}${i === state.cur ? " current" : ""}" data-i="${i}"
         ${i === state.cur ? 'aria-current="true"' : ""}>
         <span class="hw-item-num">תרגיל ${i + 1}</span>
@@ -330,7 +334,7 @@ function renderList() {
 }
 
 function renderStatus() {
-  const st = statusOf(state.cur);
+  const st = shownStatus(state.cur);
   $("status").innerHTML = `<span class="hw-badge ${st}">${STATUS_TEXT[st]}</span>`;
 }
 
@@ -372,12 +376,13 @@ function showExercise(i) {
   if (!sol) answerField.focus();
 }
 
-// The next unsolved exercise after this one (wrapping round), or none.
+// The next unsolved exercise after this one (wrapping round), or none;
+// exercises not taught yet are skipped.
 function nextUnsolved() {
   const n = state.problems.length;
   for (let d = 1; d < n; d++) {
     const j = (state.cur + d) % n;
-    if (!solved(j)) return j;
+    if (!solved(j) && !untaught(j)) return j;
   }
   return -1;
 }
@@ -545,7 +550,7 @@ if (got) {
   $("loading").hidden = true;
   $("layout").hidden = false;
   renderHeader();
-  const first = state.problems.findIndex((_, i) => !solved(i));
+  const first = state.problems.findIndex((_, i) => !solved(i) && !untaught(i));
   showExercise(first >= 0 ? first : 0);
   setInterval(renderAll, 30000); // the deadline may pass while the page is open
 }

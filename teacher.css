@@ -92,3 +92,6 @@ thead .t-name { background: #faf8f3; z-index: 1; }
 .t-ext .t-btn { padding: 3px 10px; font-size: 0.8rem; }
 .t-legend .t-cell { padding: 0 5px; border-radius: 4px; }
 .t-room .t-sub { white-space: normal; }
+
+/* The homework: an exercise the students see marked "not taught yet". */
+.t-room.t-untaught { background: #ececec; color: #777; }
