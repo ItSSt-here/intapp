@@ -91,7 +91,61 @@ async function load() {
   students.sort((a, b) => a.name.localeCompare(b.name, "he"));
   $("status").textContent = "";
   render();
+  await loadFeedback();
 }
+
+// --- feedback on the app (feedback/<id>: text, group, name only if the student chose) ---
+
+let feedback = []; // { id, text, group, name, at: Date }
+
+async function loadFeedback() {
+  try {
+    const snap = await fb.fs.getDocs(fb.fs.collection(fb.db, "feedback"));
+    feedback = snap.docs.map((d) => {
+      const v = d.data();
+      return { id: d.id, text: v.text || "", group: v.group, name: v.name || null, at: v.at?.toDate?.() || null };
+    });
+  } catch (e) {
+    console.warn("feedback", e); // e.g. the rules for feedback are not pasted yet
+    feedback = [];
+  }
+  renderFeedback();
+}
+
+function renderFeedback() {
+  feedback.sort((a, b) => (b.at || 0) - (a.at || 0));
+  $("feedbackBtn").textContent = `משובים (${feedback.length})`;
+  const when = (d) => (d ? d.toLocaleString("he-IL", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+  $("feedbackPanel").innerHTML = feedback.length
+    ? feedback
+        .map((f) => `<article class="t-fb" data-id="${f.id}">
+          <div class="t-fb-head"><b>${f.name ? esc(f.name) : "בלי שם"}</b> · ${esc(GROUPS[f.group] || f.group || "")} · <span>${when(f.at)}</span>
+            <button type="button" class="t-link t-fb-del">מחיקה</button></div>
+          <p class="t-fb-text">${esc(f.text)}</p></article>`)
+        .join("")
+    : "<p class=\"t-fb-empty\">אין עדיין משובים.</p>";
+}
+
+$("feedbackBtn").addEventListener("click", () => {
+  const panel = $("feedbackPanel");
+  panel.hidden = !panel.hidden;
+  $("feedbackBtn").setAttribute("aria-expanded", String(!panel.hidden));
+  if (!panel.hidden) panel.scrollIntoView({ block: "start", behavior: "smooth" });
+});
+
+$("feedbackPanel").addEventListener("click", async (e) => {
+  if (!e.target.matches(".t-fb-del")) return;
+  const f = feedback.find((x) => x.id === e.target.closest("[data-id]").dataset.id);
+  if (!confirm("למחוק את המשוב הזה? אי אפשר לבטל את זה.")) return;
+  try {
+    await fb.fs.deleteDoc(fb.fs.doc(fb.db, "feedback", f.id));
+    feedback = feedback.filter((x) => x !== f);
+    renderFeedback();
+  } catch (err) {
+    console.warn(err);
+    alert("המחיקה נכשלה.");
+  }
+});
 
 const roomsOf = (group) =>
   PLACES.filter(([p]) => groupHas(group, p)).map(([p, label]) => [pfName(group, label), ROOMS.filter((r) => r.place === p)]);
@@ -307,8 +361,10 @@ $("signInBtn").addEventListener("click", signIn);
 // Test hook for the preview only: ?debug draws the table from sample
 // students (no sign-in, no server - the real data stays behind the rules).
 if (new URLSearchParams(location.search).has("debug")) {
-  window.__teacher = (list) => {
+  window.__teacher = (list, fbList = []) => {
     students = list.map((s) => ({ updatedAt: new Date(), ...s }));
+    feedback = fbList.map((f, i) => ({ id: String(i), at: new Date(), name: null, ...f }));
+    renderFeedback();
     $("signIn").hidden = true;
     $("board").hidden = false;
     render();

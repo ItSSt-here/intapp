@@ -2657,3 +2657,17 @@ body:has(.test-panel) .sound-btn { bottom: 62px; }
 
 /* The sign-in form on a group's own link: the group as text, no choice. */
 .entry-group-fixed { margin: 0 0 12px; }
+
+/* ---- Feedback on the app (the button beside the name) ---- */
+.feedback-dialog textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+  margin-bottom: 10px;
+}
+.feedback-dialog textarea:focus { outline: none; border-color: var(--accent); }
+.feedback-name { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 4px; cursor: pointer; }

@@ -1,7 +1,7 @@
 import "https://esm.run/mathlive@0.110.0"; // registers the <math-field> custom element
 import { MathfieldElement } from "https://esm.run/mathlive@0.110.0";
 import { ROOMS, MEDAL_LIST, CORE_IDS, FLOOR1_IDS, PARTS_IDS, CUB_IDS, SUB_IDS, TOP_IDS } from "./rooms.js";
-import { cloudInit, cloudSave, currentStudent, switchStudent, GROUPS } from "./cloud.js";
+import { cloudInit, cloudSave, currentStudent, switchStudent, sendFeedback, GROUPS } from "./cloud.js";
 
 // esm.run's asset resolution for MathLive's math fonts is unreliable -
 // point it at a CDN path that actually serves them.
@@ -95,6 +95,67 @@ if (student) {
     if (confirm(`לצאת מהמשתמש של ${student.name}? ההתקדמות נשמרת בשרת.`)) switchStudent(STORE_KEY);
   });
   el.hidden = false;
+}
+
+// Feedback on the app, beside the name (in ?test too, kept on this computer).
+// The group always goes with it; the name only if the student ticks the box.
+if (student || TEST_MODE) {
+  const el = document.getElementById("whoLine");
+  if (!student) el.innerHTML = "<span>מצב בדיקה</span>";
+  el.insertAdjacentHTML("beforeend", ` · <button type="button" id="feedbackBtn">משוב על האפליקציה</button>`);
+  el.hidden = false;
+  document.getElementById("feedbackBtn").addEventListener("click", openFeedbackDialog);
+}
+
+function openFeedbackDialog() {
+  const back = document.createElement("div");
+  back.className = "dialog-backdrop entry-backdrop";
+  back.innerHTML = `
+    <form class="dialog entry-dialog feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" novalidate>
+      <h2 id="feedbackTitle">משוב על האפליקציה</h2>
+      <p class="entry-lead">מה עזר, מה הפריע, מה חסר, תקלות. אפשר לשלוח משוב כמה פעמים שרוצים.</p>
+      <textarea name="text" rows="6" maxlength="1500" aria-label="המשוב"></textarea>
+      <label class="feedback-name"><input type="checkbox" name="withName"> להציג למרצה את השם שלי</label>
+      <p class="entry-note">בלי הסימון המשוב נשלח בלי שם (רק הקבוצה מופיעה).</p>
+      <p class="entry-error" role="alert"></p>
+      <div class="dialog-buttons">
+        <button type="submit" class="primary-btn">שליחה</button>
+        <button type="button" class="secondary-btn" data-close>ביטול</button>
+      </div>
+    </form>`;
+  document.body.appendChild(back);
+  const form = back.querySelector("form");
+  const err = back.querySelector(".entry-error");
+  const btn = form.querySelector("button[type=submit]");
+  const close = () => back.remove();
+  form.querySelector("[data-close]").addEventListener("click", close);
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  form.elements.text.focus();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = form.elements.text.value.trim();
+    err.textContent = "";
+    if (text.length < 2) return (err.textContent = "כתבו משהו לפני השליחה.");
+    const fb = { text, group: student?.group || viewGroup || "other", name: form.elements.withName.checked ? student?.name || "בדיקה" : null };
+    btn.disabled = true;
+    btn.textContent = "שולחים…";
+    try {
+      if (student) await sendFeedback(fb);
+      else localStorage.setItem("intapp.feedback.test", JSON.stringify([...JSON.parse(localStorage.getItem("intapp.feedback.test") || "[]"), fb]));
+    } catch (e2) {
+      console.warn("feedback not sent", e2);
+      btn.disabled = false;
+      btn.textContent = "שליחה";
+      err.textContent = "השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.";
+      return;
+    }
+    form.innerHTML = `<h2>תודה!</h2><p class="entry-lead">המשוב נשלח${student ? "" : " (מצב בדיקה: נשמר רק במחשב הזה)"}.</p>
+      <div class="dialog-buttons"><button type="button" class="primary-btn" data-close>סגירה</button></div>`;
+    form.querySelector("[data-close]").addEventListener("click", close);
+    form.querySelector("[data-close]").focus();
+  });
 }
 
 // Where the map is: the ground floor or one of the towers above it.

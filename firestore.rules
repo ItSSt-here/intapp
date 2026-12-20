@@ -58,7 +58,7 @@ service cloud.firestore {
     // student under the same key. The student creates it once, with their
     // exercises; after that only the lecturer changes it (an `extension`, the
     // student's own deadline in ms) or deletes it.
-    // homework/<key>/solves/<n>: one per solved exercise (1..15), written once,
+    // homework/<key>/solves/<n>: one per solved exercise (1..17), written once,
     // stamped with the server's time - nobody can move a solve earlier.
     match /homework/{key} {
       allow get: if request.auth != null;
@@ -69,7 +69,7 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.group in ["software", "mechanical", "elecA", "elecB", "other", "electrical"]
-        && request.resource.data.list in ["full", "sw"]
+        && request.resource.data.list in ["full", "sw", "elec"]
         && request.resource.data.problems is string && request.resource.data.problems.size() < 100000
         && request.resource.data.createdAt == request.time;
       allow update, delete: if isLecturer();
@@ -77,13 +77,28 @@ service cloud.firestore {
       match /solves/{n} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          && n.matches("^([1-9]|1[0-5])$")
+          && n.matches("^([1-9]|1[0-7])$")
           && exists(/databases/$(database)/documents/homework/$(key))
           && request.resource.data.keys().hasOnly(["at", "answer"])
           && request.resource.data.at == request.time
           && request.resource.data.answer is string && request.resource.data.answer.size() < 2000;
         allow delete: if isLecturer();
       }
+    }
+
+    // feedback/<auto id>: feedback on the castle, as many as a student likes.
+    // Always the group; the name only if the student chose to add it. Only
+    // the lecturer reads or deletes them.
+    match /feedback/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(["text", "group", "name", "at"])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 2 && request.resource.data.text.size() <= 1500
+        && request.resource.data.group in ["software", "mechanical", "elecA", "elecB", "other", "electrical"]
+        && (!("name" in request.resource.data)
+          || (request.resource.data.name is string && request.resource.data.name.size() <= 60))
+        && request.resource.data.at == request.time;
+      allow read, delete: if isLecturer();
     }
 
     // The lecturer's page reads every student's solves in one query.

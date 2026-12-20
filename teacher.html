@@ -30,9 +30,11 @@
           </form>
           <button type="button" id="refreshBtn" class="t-btn">רענון</button>
           <button type="button" id="exportBtn" class="t-btn">ייצוא לאקסל</button>
+          <button type="button" id="feedbackBtn" class="t-btn" aria-expanded="false">משובים</button>
         </div>
       </div>
       <p class="t-status" id="status"></p>
+      <section class="t-feedback" id="feedbackPanel" hidden aria-label="משובים על האפליקציה"></section>
       <div class="t-table-wrap"><table class="t-table" id="table"></table></div>
       <p class="t-legend">המספר הגדול = הציון הטוב ביותר בחדר (מתוך 10). <span dir="ltr">×3</span> = סיים את החדר 3 פעמים. <span class="t-run">2/5</span> = באמצע החדר: פתר 2 מתוך 5 תרגילים. מדליה = ממוצע החדרים שלה; <span class="t-gold">★</span> = עם זהב.</p>
     </section>

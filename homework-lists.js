@@ -1,7 +1,9 @@
 // The homework's two lists of exercises (generator names, see homework.js),
 // plain data shared by the student page and the lecturer page.
 // "full": the groups with the cubic floor. "sw": software engineering
-// (rational functions level 1 only). The combos close both lists.
+// (rational functions level 1 only). "elec": electrical engineering, "full" and
+// two more (17): parts with arctan, and a cubic denominator with a double root.
+// The combos close every list.
 
 export const LISTS = {
   full: [
@@ -12,9 +14,14 @@ export const LISTS = {
     "basicBoss", "linBoss", "subR1", "subA", "subC", "partsSquare", "partsLinTrig", "partsLnPow",
     "repExpanded", "pfExpanded", "pfDivide", "irrBoss", "repDegree2", "comboA", "comboB",
   ],
+  elec: [
+    "linBoss", "subR1", "subA", "subC", "partsSquare", "partsLinTrig", "partsLnPow", "partsArctan",
+    "repExpanded", "pfExpanded", "pfDivide", "irrBoss", "cubLin3", "cubIrr", "cubRep", "comboA", "comboB",
+  ],
 };
 
-export const listFor = (group) => (group === "software" ? "sw" : "full");
+const ELEC = ["elecA", "elecB", "electrical"];
+export const listFor = (group) => (group === "software" ? "sw" : ELEC.includes(group) ? "elec" : "full");
 
 // For the lecturer only (the student page shows no topic, so as not to hint).
 export const TOPICS = {
@@ -26,6 +33,7 @@ export const TOPICS = {
   partsSquare: "חלקים: x²eˣ",
   partsLinTrig: "חלקים: פולינום × טריגו",
   partsLnPow: "חלקים: עם ln",
+  partsArctan: "חלקים: עם arctan",
   repExpanded: "שורש כפול",
   pfExpanded: "שני שורשים",
   pfDivide: "שני שורשים + חילוק",
@@ -33,6 +41,7 @@ export const TOPICS = {
   repDegree2: "שורש כפול + חילוק",
   cubLin3: "מעוקב: שלושה גורמים",
   cubIrr: "מעוקב: גורם ריבועי",
+  cubRep: "מעוקב: שורש כפול",
   comboA: "שילוב: הצבה ← שברים חלקיים",
   comboB: "שילוב: הצבה ← חלקים",
 };

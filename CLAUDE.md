@@ -8,14 +8,18 @@
   lecturer page), `cloud.js` (Firebase project intapp-2f266: ID-number entry, saving the store, groups),
   `teacher.html`/`teacher.js`/`teacher.css` (the lecturer page, Google sign-in). `firestore.rules` is the copy
   of the rules kept in the Firebase console - the lecturer's address is a placeholder; never commit it.
+- Feedback on the castle: "משוב על האפליקציה" beside the name (app.js `openFeedbackDialog`, cloud.js
+  `sendFeedback`) → `feedback/<auto id>` { text, group, at, name only if the student ticked it }; the castle
+  lecturer page lists them under "משובים" (`loadFeedback`; `?debug` + `__teacher(students, feedback)`).
 - `?test` plays on its own local copy, with no entry and no server; `?test&group=software` shows that group's view.
 - Groups (`GROUPS`/`ENTRY_GROUPS` in cloud.js): software, mechanical, elecA, elecB, other; the old single
   "electrical" is still shown, not offered. Each class gets its own link `?group=<key>` (castle and homework):
   the sign-in then shows the group as text, with no choice (`linkGroup`, `groupFieldHtml`).
 - The homework (a separate, plain page, no castle): `homework.html`/`homework.js`/`homework.css`, its lecturer
-  page `homework-teacher.html`/`.js` (uses teacher.css; `?debug` + `__hwTeacher(list, deadline)` for sample
-  data), and `homework-lists.js` (the two lists and their topic names). 15 exercises
-  per student (`LISTS`: "full", and "sw" for software engineering), saved in `homework/<key>` and
+  page `homework-teacher.html`/`.js` (uses teacher.css; `?debug` + `__hwTeacher(list, deadlinesByGroup)` for sample
+  data), and `homework-lists.js` (the lists and their topic names). 15 exercises
+  per student (`LISTS`: "full", "sw" for software engineering), 17 for electrical ("elec": + parts with arctan,
+  + cubic with a double root), saved in `homework/<key>` and
   `homework/<key>/solves/<n>` (server time). Deadline: per group, `homeworkConfig/<group>.deadline` (set on the tab of that group), or the student's own
   `homework/<key>.extension` (ms); late solves are saved but not counted. Same `?test` / `?test&group=software`,
   plus `&deadline=<ISO>` / `&ext=<ISO>`. `NOT_TAUGHT` in homework-lists.js (per group, exercise numbers) marks

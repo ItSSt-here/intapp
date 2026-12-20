@@ -7,8 +7,8 @@
 // Database (project intapp-2f266, beside the castle's students/):
 //   homework/<key>              { name, group, list, problems, createdAt }
 //     list      "full" | "sw" - which list of exercises (LISTS below)
-//     problems  JSON array of the 15 generated exercises, fixed at creation
-//   homework/<key>/solves/<n>   { at, answer }   n = 1..15, written once
+//     problems  JSON array of the generated exercises (15, or 17 for electrical), fixed at creation
+//   homework/<key>/solves/<n>   { at, answer }   n = 1..17, written once
 //     at        the server's time of the solve (the rules insist on it)
 //     answer    the LaTeX the student entered
 //   homework/<key>.extension    the student's own deadline (ms), set by the lecturer
@@ -34,6 +34,7 @@ import {
   drawSubPlan,
   generateSubExercise,
   generateTopExercise,
+  TOP_POOLS,
 } from "./math.js";
 import { withUser, validId, idKey, GROUPS, groupFieldHtml } from "./cloud.js";
 import { LISTS, listFor, notTaught } from "./homework-lists.js";
@@ -46,12 +47,13 @@ for (const locale of ["en", "he"]) {
 
 // --- the exercises ------------------------------------------------------------
 
-// Generators from math.js, plus three that the castle reaches through a plan.
+// Generators from math.js, plus four that the castle reaches through a plan.
 const MAKERS = {
   ...GENERATORS,
   subR1: () => generateSubExercise(drawSubPlan("subR1")[0]),
   comboA: () => generateTopExercise("combo:A"), // a substitution, then partial fractions
   comboB: () => generateTopExercise("combo:B"), // a substitution, then parts
+  partsArctan: () => TOP_POOLS.C[0](), // x arctan x, from the summit
 };
 
 const makeProblems = (list) => LISTS[list].map((gen) => MAKERS[gen]());

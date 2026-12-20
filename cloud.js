@@ -98,6 +98,12 @@ export async function withUser(fn) {
   }
 }
 
+// Feedback on the app: as many as the student likes, with the group and,
+// only if they chose so, their name (feedback/<auto id>, read by the lecturer).
+export const sendFeedback = ({ text, group, name }) =>
+  withUser(({ fs, db }) =>
+    fs.addDoc(fs.collection(db, "feedback"), { text, group, at: fs.serverTimestamp(), ...(name ? { name } : {}) }));
+
 const fetchStudent = (key) =>
   withUser(async ({ fs, db }) => {
     const snap = await fs.getDoc(fs.doc(db, "students", key));

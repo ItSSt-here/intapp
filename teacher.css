@@ -95,3 +95,12 @@ thead .t-name { background: #faf8f3; z-index: 1; }
 
 /* The homework: an exercise the students see marked "not taught yet". */
 .t-room.t-untaught { background: #ececec; color: #777; }
+
+/* Feedback on the app: a list under the table, newest first. */
+.t-feedback { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 900px; }
+.t-fb { border: 1px solid #ddd6c8; border-radius: 8px; padding: 10px 14px; background: #fff; }
+.t-fb-head { font-size: 0.9rem; color: #6b645a; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.t-fb-head b { color: #26231f; }
+.t-fb-del { margin-inline-start: auto; }
+.t-fb-text { margin: 6px 0 0; white-space: pre-wrap; }
+.t-fb-empty { color: #6b645a; }
