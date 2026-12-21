@@ -50,6 +50,6 @@ export const TOPICS = {
 // them "not taught yet - don't try yet" (nothing is locked; a solve is saved as usual).
 // Edit after each lecture.
 export const NOT_TAUGHT = {
-  software: [9, 10, 11, 12, 13, 14, 15],
+  software: [10, 11, 12, 14],
 };
 export const notTaught = (group, n) => (NOT_TAUGHT[group] || []).includes(n);
