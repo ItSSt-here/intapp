@@ -310,7 +310,9 @@ function renderHeader() {
   const score = $("score");
   score.hidden = false;
   const late = countOf("late");
+  const grade = Math.round((1000 * countOf("counted")) / state.problems.length) / 10; // one decimal, e.g. 46.7
   score.innerHTML = `<div>נחשבים לציון: <b>${countOf("counted")}</b> מתוך ${state.problems.length}</div>` +
+    `<div>הציון שלכם עד עכשיו: <b>${grade}</b> מתוך 100</div>` +
     (late ? `<div class="hw-score-late">נפתרו באיחור (לא נחשבים): ${late}</div>` : "");
 
   // The deadline: a line under the name before it, a fixed bar after it.
