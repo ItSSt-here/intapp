@@ -112,6 +112,8 @@ function statusOf(st, n) {
   return d == null || (at != null && at <= d) ? "counted" : "late";
 }
 const countOf = (st, status) => Array.from({ length: lengthOf(st) }, (_, i) => statusOf(st, i + 1)).filter((s) => s === status).length;
+// The grade out of 100, one decimal (as the student page shows it): counted solves only.
+const gradeOf = (st) => Math.round((1000 * countOf(st, "counted")) / lengthOf(st)) / 10;
 const lastSolve = (st) => Math.max(0, ...Object.values(st.solves).filter(Boolean)) || null;
 
 const fmt = (ms, year = false) =>
@@ -163,7 +165,7 @@ function render() {
   const gens = LISTS[listFor(tab)];
   const head = `<tr><th class="t-name">שם</th><th class="t-when">פתרון אחרון</th>
     ${gens.map((g, i) => `<th class="t-room${notTaught(tab, i + 1) ? " t-untaught" : ""}" title="${esc(TOPICS[g] || g)}${notTaught(tab, i + 1) ? " - מסומן לסטודנטים: עוד לא נלמד" : ""}"><b>${i + 1}</b><span class="t-sub">${esc(TOPICS[g] || g)}${notTaught(tab, i + 1) ? "<br>עוד לא נלמד" : ""}</span></th>`).join("")}
-    <th class="t-room">נחשבים<span class="t-sub">מתוך ${gens.length}</span></th><th class="t-room">באיחור</th><th>מועד אישי</th><th></th></tr>`;
+    <th class="t-room">נחשבים<span class="t-sub">מתוך ${gens.length}</span></th><th class="t-room">ציון<span class="t-sub">מתוך 100</span></th><th class="t-room">באיחור</th><th>מועד אישי</th><th></th></tr>`;
   const rows = list
     .map((st) => {
       const cells = gens
@@ -180,7 +182,7 @@ function render() {
       const late = countOf(st, "late");
       return `<tr data-key="${st.key}"${st.key === found ? ' class="t-found"' : ""}>
         <td class="t-name">${esc(st.name)}</td><td class="t-when">${fmt(lastSolve(st))}</td>${cells}
-        <td class="t-cell">${countOf(st, "counted")}</td><td class="t-cell${late ? " mid" : ""}">${late || ""}</td>
+        <td class="t-cell">${countOf(st, "counted")}</td><td class="t-cell">${gradeOf(st)}</td><td class="t-cell${late ? " mid" : ""}">${late || ""}</td>
         ${extensionCell(st)}
         <td class="t-row-actions">
           <select class="t-move" aria-label="העברה לקבוצה">
@@ -193,7 +195,7 @@ function render() {
   const foot = list.length
     ? `<tr class="t-foot"><td class="t-name">נחשבים</td><td></td>${gens
         .map((_, i) => `<td>${list.filter((st) => statusOf(st, i + 1) === "counted").length}</td>`)
-        .join("")}<td></td><td></td><td></td><td></td></tr>`
+        .join("")}<td></td><td></td><td></td><td></td><td></td></tr>`
     : "";
   $("table").innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot>`;
   if (!list.length) $("status").textContent = "אין עדיין סטודנטים בקבוצה הזאת.";
@@ -340,12 +342,12 @@ $("refreshBtn").addEventListener("click", () => {
 // Everyone, every group, as a CSV file Excel opens (the BOM keeps the Hebrew).
 $("exportBtn").addEventListener("click", () => {
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const header = ["שם", "קבוצה", "נחשבים לציון", "מתוך", "נפתרו באיחור", "מועד אישי", ...Array.from({ length: MAX }, (_, i) => `תרגיל ${i + 1}`)];
+  const header = ["שם", "קבוצה", "נחשבים לציון", "מתוך", "ציון (מתוך 100)", "נפתרו באיחור", "מועד אישי", ...Array.from({ length: MAX }, (_, i) => `תרגיל ${i + 1}`)];
   const lines = [header.map(q).join(",")];
   for (const g of shownGroups().map(([g]) => g)) {
     for (const st of students.filter((s) => s.group === g)) {
       const ex = Array.from({ length: lengthOf(st) }, (_, i) => ({ counted: "נחשב", late: "באיחור" })[statusOf(st, i + 1)] || "");
-      lines.push([st.name, GROUPS[g] || g, countOf(st, "counted"), lengthOf(st), countOf(st, "late"), fmt(st.extension, true), ...ex].map(q).join(","));
+      lines.push([st.name, GROUPS[g] || g, countOf(st, "counted"), lengthOf(st), gradeOf(st), countOf(st, "late"), fmt(st.extension, true), ...ex].map(q).join(","));
     }
   }
   const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
