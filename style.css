@@ -2477,7 +2477,35 @@ body:has(.test-panel) .sound-btn { bottom: 62px; }
 .entry-dialog .entry-note { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
 .entry-dialog .entry-error { color: #b5523b; font-weight: 600; min-height: 1.5em; margin-bottom: 8px; }
 
-.who-line { position: absolute; right: 0; top: 0; font-size: 0.85rem; color: var(--muted); }
+/* Above the title (not over it), at the right; the medals button keeps the left corner. */
+.who-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  justify-content: flex-start;
+  min-height: 34px;
+  margin: 0 0 8px;
+  padding-left: 130px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.who-line[hidden] { display: none; }
+.who-line .feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.who-line .feedback-btn:hover { background: #fff; }
+.who-line .feedback-btn svg { width: 18px; height: 18px; }
 .who-line button {
   font: inherit;
   color: var(--accent);

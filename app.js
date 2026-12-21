@@ -102,7 +102,7 @@ if (student) {
 if (student || TEST_MODE) {
   const el = document.getElementById("whoLine");
   if (!student) el.innerHTML = "<span>מצב בדיקה</span>";
-  el.insertAdjacentHTML("beforeend", ` · <button type="button" id="feedbackBtn">משוב על האפליקציה</button>`);
+  el.insertAdjacentHTML("beforeend", `<button type="button" id="feedbackBtn" class="feedback-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>משוב על האפליקציה</button>`);
   el.hidden = false;
   document.getElementById("feedbackBtn").addEventListener("click", openFeedbackDialog);
 }
@@ -113,10 +113,10 @@ function openFeedbackDialog() {
   back.innerHTML = `
     <form class="dialog entry-dialog feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" novalidate>
       <h2 id="feedbackTitle">משוב על האפליקציה</h2>
-      <p class="entry-lead">מה עזר, מה הפריע, מה חסר, תקלות. אפשר לשלוח משוב כמה פעמים שרוצים.</p>
-      <textarea name="text" rows="6" maxlength="1500" aria-label="המשוב"></textarea>
+      <p class="entry-lead">נשמח לשמוע כל דבר: מה אהבתם, מה הפריע או לא עבד, ורעיונות לשיפור. משוב חיובי ומשוב שלילי עוזרים באותה מידה. אפשר לשלוח כמה פעמים שרוצים.</p>
+      <textarea name="text" rows="6" maxlength="1500" aria-label="המשוב" placeholder="כתבו כאן…"></textarea>
       <label class="feedback-name"><input type="checkbox" name="withName"> להציג למרצה את השם שלי</label>
-      <p class="entry-note">בלי הסימון המשוב נשלח בלי שם (רק הקבוצה מופיעה).</p>
+      <p class="entry-note">בלי הסימון המשוב נשלח בלי שם.</p>
       <p class="entry-error" role="alert"></p>
       <div class="dialog-buttons">
         <button type="submit" class="primary-btn">שליחה</button>
