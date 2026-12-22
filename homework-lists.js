@@ -49,12 +49,9 @@ export const TOPICS = {
 // Exercises not taught yet, per group (1-based numbers): the student page marks
 // them "not taught yet - don't try yet" (nothing is locked; a solve is saved as usual).
 // Edit after each lecture.
-// Electrical: everything with rational functions, and 8 (x arctan x leaves x²/(1+x²)).
-const ELEC_NOT_TAUGHT = [8, 9, 10, 11, 12, 13, 14, 15, 16];
 export const NOT_TAUGHT = {
   software: [10, 11, 12, 14],
-  elecA: ELEC_NOT_TAUGHT,
-  elecB: ELEC_NOT_TAUGHT,
-  electrical: ELEC_NOT_TAUGHT,
+  // Everything with rational functions, and 8 (x arctan x leaves x²/(1+x²)).
+  elecA: [8, 9, 10, 11, 12, 13, 14, 15, 16],
 };
 export const notTaught = (group, n) => (NOT_TAUGHT[group] || []).includes(n);
