@@ -50,7 +50,6 @@ export const TOPICS = {
 // them "not taught yet - don't try yet" (nothing is locked; a solve is saved as usual).
 // Edit after each lecture.
 export const NOT_TAUGHT = {
-  software: [10, 11, 12, 14],
   // Everything with rational functions.
   mechanical: [8, 9, 10, 11, 12, 13, 14],
   // Everything with rational functions, and 8 (x arctan x leaves x²/(1+x²)).
