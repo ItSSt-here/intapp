@@ -52,7 +52,5 @@ export const TOPICS = {
 export const NOT_TAUGHT = {
   // Everything with rational functions.
   mechanical: [8, 9, 10, 11, 12, 13, 14],
-  // Everything with rational functions, and 8 (x arctan x leaves x²/(1+x²)).
-  elecA: [8, 9, 10, 11, 12, 13, 14, 15, 16],
 };
 export const notTaught = (group, n) => (NOT_TAUGHT[group] || []).includes(n);
