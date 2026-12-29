@@ -50,7 +50,5 @@ export const TOPICS = {
 // them "not taught yet - don't try yet" (nothing is locked; a solve is saved as usual).
 // Edit after each lecture.
 export const NOT_TAUGHT = {
-  // Everything with rational functions.
-  mechanical: [8, 9, 10, 11, 12, 13, 14],
 };
 export const notTaught = (group, n) => (NOT_TAUGHT[group] || []).includes(n);
