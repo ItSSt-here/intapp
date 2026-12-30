@@ -74,6 +74,9 @@ const FUNCTIONS = [
 function tokenize(latex) {
   let s = latex;
 
+  // An invisible delimiter, left over from editing in the math field.
+  s = s.replace(/\\(?:left|right|mleft|mright)\s*\./g, "");
+  s = s.replace(/[\u2212\u2013]/g, "-").replace(/\u2223/g, "|"); // pasted minus and bar
   // Strip sizing commands that don't affect meaning.
   s = s.replace(/\\left|\\right|\\mleft|\\mright|\\bigl|\\bigr|\\Bigl|\\Bigr|\\big|\\Big/g, "");
   s = s.replace(/\\cdot|\\times/g, "*");
